@@ -248,6 +248,12 @@ async function enableNotify(){
  }catch(e){notifyText='Unable to enable: '+e.message}
  notifyBusy=false;render();
 }
+async function testNotify(){
+ if(Notification.permission!=='granted'){notifyText='Enable notifications first.';render();return}
+ try{const reg=await navigator.serviceWorker.ready;await reg.showNotification('🔔 My Planner test',{body:'Notifications are working on this device!',icon:'./icon.svg',data:{url:location.href}});notifyText='Test notification shown on this device.'}
+ catch(e){notifyText='Test failed: '+e.message}
+ render();
+}
 async function disableNotify(){
  if(!user||notifyBusy)return;notifyBusy=true;
  try{
@@ -274,7 +280,7 @@ async function saveNotify(){
 function notifyView(){
  const n={...notifyDefault,...notificationPrefs};
  const row=(k,title,desc,time)=>'<div class="notify-row"><label><input type="checkbox" name="'+k+'" '+(n[k]?'checked':'')+'><span><strong>'+title+'</strong><small>'+desc+'</small></span></label>'+(time?'<input type="time" name="'+time+'" aria-label="'+title+' time" value="'+esc(n[time])+'" required>':'')+'</div>';
- return '<section class="panel notify-panel"><h2>🔔 Mobile Notifications</h2><p class="muted">Task alerts, 75% streak reminders, goals, expenses and daily summaries.</p><div class="row"><button class="primary" onclick="enableNotify()" '+(!supportsPush()||notifyBusy?'disabled':'')+'>Enable on this phone</button><button onclick="disableNotify()" '+(!n.enabled||notifyBusy?'disabled':'')+'>Turn off</button></div><p class="muted">Status: '+(n.enabled?'Enabled':'Off')+' · Time zone: '+esc(n.timezone)+'</p>'+(notifyText?'<p role="status" class="green">'+esc(notifyText)+'</p>':'')+(supportsPush()?'':'<p class="orange">On iPhone: first Add to Home Screen, then open the installed planner.</p>')+'<form id="notifyForm" onsubmit="event.preventDefault();saveNotify()"><h3>Reminder settings</h3>'+
+ return '<section class="panel notify-panel"><h2>🔔 Mobile Notifications</h2><p class="muted">Task alerts, 75% streak reminders, goals, expenses and daily summaries.</p><div class="row"><button class="primary" onclick="enableNotify()" '+(!supportsPush()||notifyBusy?'disabled':'')+'>Enable on this phone</button><button onclick="disableNotify()" '+(!n.enabled||notifyBusy?'disabled':'')+'>Turn off</button><button onclick="testNotify()" '+(n.enabled?'':'disabled')+'>Send test</button></div><p class="muted">Status: '+(n.enabled?'Enabled':'Off')+' · Time zone: '+esc(n.timezone)+'</p>'+(notifyText?'<p role="status" class="green">'+esc(notifyText)+'</p>':'')+(supportsPush()?'':'<p class="orange">On iPhone: first Add to Home Screen, then open the installed planner.</p>')+'<form id="notifyForm" onsubmit="event.preventDefault();saveNotify()"><h3>Reminder settings</h3>'+
  row('tasks_enabled','⏰ Task reminders','At task time when incomplete')+
  row('morning_enabled','☀️ Morning plan','Tasks lined up today','morning_time')+
  row('streak_enabled','🔥 75% streak reminder','If progress is under 75%','streak_time')+
