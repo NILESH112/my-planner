@@ -1,0 +1,18 @@
+{
+  "name": "My Planner",
+  "short_name": "Planner",
+  "description": "Your personal daily tasks, goals and spending tracker",
+  "start_url": "/my-planner/",
+  "scope": "/my-planner/",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#7762ed",
+  "icons": [
+    {
+      "src": "/my-planner/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
